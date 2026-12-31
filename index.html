@@ -38,9 +38,27 @@
 <body>
   <iframe id="appFrame" allow="camera; microphone; clipboard-read; clipboard-write"></iframe>
   <script>
-    var baseUrl = 'https://script.google.com/macros/s/AKfycbxGwHjseePWdR8482JdOCCCBGC-10Ee1OrwWkPtmKrZGYsUJSqUVycYi7aCKjoul6JgEw/exec';
-    var qs = window.location.search || '';
-    document.getElementById('appFrame').src = baseUrl + qs;
+    (function () {
+      var baseUrl = 'https://script.google.com/macros/s/AKfycbxGwHjseePWdR8482JdOCCCBGC-10Ee1OrwWkPtmKrZGYsUJSqUVycYi7aCKjoul6JgEw/exec';
+      var DEV_KEY = 'MB_PWA_DEVICE_ID';
+      var devId = '';
+      try {
+        devId = localStorage.getItem(DEV_KEY) || '';
+        if (!devId) {
+          devId = 'HP-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+          localStorage.setItem(DEV_KEY, devId);
+        }
+      } catch (e) {
+        devId = 'HP-FALLBACK';
+      }
+
+      var params = new URLSearchParams(window.location.search || '');
+      if (devId && !params.get('dev')) {
+        params.set('dev', devId);
+      }
+      var qs = params.toString();
+      document.getElementById('appFrame').src = baseUrl + (qs ? ('?' + qs) : '');
+    })();
   </script>
 </body>
 </html>
